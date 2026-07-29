@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glosario en vivo · Vida universitaria en Chile</title>
+<style>
+  :root{
+    --bg: #24413A;
+    --bg-dot: #2C4C44;
+    --paper: #F0E9D8;
+    --paper-edge: #DCD2B8;
+    --ink: #2B2620;
+    --ink-soft: #5B5142;
+    --navy: #1E3A5F;
+    --navy-bg: #E7ECF2;
+    --teal: #2F6B62;
+    --teal-bg: #E1F0EA;
+    --gold: #B9741F;
+    --gold-bg: #FBECDA;
+    --gold-strong: #E0973D;
+    --white: #FFFFFF;
+    --font-type: 'Courier New', Courier, monospace;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image: radial-gradient(var(--bg-dot) 1.4px, transparent 1.4px);
+    background-size: 18px 18px;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    min-height:100vh;
+  }
+  .wrap{ max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
+
+  header{
+    background: var(--navy);
+    border-radius: 14px;
+    padding: 22px 26px;
+    color: var(--white);
+    display:flex;
+    flex-wrap: wrap;
+    align-items:center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .htitle{ min-width: 260px; }
+  .eyebrow{
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-strong);
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+  h1{
+    font-family: var(--font-type);
+    font-size: 24px;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .hstats{
+    display:flex; gap: 22px; align-items:center; flex-wrap: wrap;
+  }
+  .timerbox{ text-align:center; }
+  .timerbox .num{
+    font-family: var(--font-type);
+    font-size: 34px;
+    font-weight: 700;
+    line-height:1;
+  }
+  .timerbox .lab{ font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color:#B9C6D3; margin-top:4px;}
+  .progressbox{ text-align:center; min-width: 120px; }
+  .progressbox .num{ font-family: var(--font-type); font-size: 26px; font-weight:700; }
+  .progressbox .lab{ font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color:#B9C6D3; margin-top:4px;}
+  .barwrap{ width: 130px; height:6px; background: rgba(255,255,255,0.18); border-radius: 4px; overflow:hidden; margin-top:6px;}
+  .barfill{ height:100%; background: var(--gold-strong); width:0%; transition: width .4s; }
+
+  #startBtn{
+    background: var(--gold-strong);
+    color: #402406;
+    border: none;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  #startBtn:hover{ filter: brightness(1.06); }
+
+  .layout{
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 860px){
+    .layout{ grid-template-columns: 1fr; }
+  }
+
+  .panel{
+    background: var(--paper);
+    border-radius: 14px;
+    padding: 18px 18px 20px;
+    border: 1px solid var(--paper-edge);
+  }
+  .panel h2{
+    font-family: var(--font-type);
+    font-size: 15px;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  .panel .sub{
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+
+  .catgroup{ margin-bottom: 12px; }
+  .catlabel{
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .termlist{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom: 10px; }
+  .termchip{
+    font-family: var(--font-type);
+    font-size: 12.5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    background: var(--white);
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .termchip:hover{ border-color: var(--ink-soft); }
+  .termchip.done{
+    opacity: .55;
+    text-decoration: line-through;
+  }
+  .termchip.selected{
+    outline: 2px solid var(--gold-strong);
+  }
+
+  .customBtn{
+    width:100%;
+    text-align:left;
+    background: transparent;
+    border: 1px dashed var(--ink-soft);
+    color: var(--ink-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .formbox{ margin-top: 14px; border-top: 1px solid var(--paper-edge); padding-top: 14px; }
+  .field{ margin-bottom: 10px; }
+  .field label{ display:block; font-size: 11px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color: var(--ink-soft); margin-bottom:4px; }
+  .field input[type=text], .field textarea{
+    width:100%;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--paper-edge);
+    background: var(--white);
+    color: var(--ink);
+    resize: vertical;
+  }
+  .field textarea{ min-height: 64px; }
+  .selectedTermShow{
+    font-family: var(--font-type);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 10px;
+    background: var(--white);
+    border-radius: 8px;
+    border: 1px solid var(--paper-edge);
+    margin-bottom: 10px;
+  }
+  .selectedTermShow.empty{ color: var(--ink-soft); font-weight: 400; font-family: var(--font-ui); }
+
+  #submitBtn{
+    width:100%;
+    background: var(--teal);
+    color: var(--white);
+    border:none;
+    padding: 11px;
+    border-radius: 9px;
+    font-family: var(--font-ui);
+    font-weight: 700;
+    font-size: 14px;
+    cursor:pointer;
+  }
+  #submitBtn:disabled{ background: #9AA79F; cursor: not-allowed; }
+  .msg{ font-size: 12px; margin-top: 8px; min-height: 16px; }
+  .msg.ok{ color: #C9E8DA; }
+  .msg.err{ color: #F3C9C9; }
+
+  .board{
+    background: transparent;
+    min-height: 420px;
+  }
+  .boardgrid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .card{
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 4px;
+    padding: 14px 14px 12px;
+    box-shadow: 2px 3px 6px rgba(0,0,0,0.28);
+    position: relative;
+  }
+  .pin{
+    width: 12px; height: 12px; border-radius: 50%;
+    position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 2px 3px rgba(0,0,0,.35);
+  }
+  .card .term{
+    font-family: var(--font-type);
+    font-weight: 700;
+    font-size: 15px;
+    margin: 4px 0 8px;
+    color: var(--ink);
+  }
+  .card .catpill{
+    display:inline-block;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-bottom: 6px;
+  }
+  .card .def{
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: var(--ink);
+    margin: 0 0 10px;
+  }
+  .card .author{
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-align: right;
+    font-style: italic;
+  }
+  .empty{
+    color: #D7E2DC;
+    font-family: var(--font-ui);
+    font-size: 14px;
+    padding: 40px 10px;
+    text-align:center;
+  }
+
+  footer{
+    margin-top: 26px;
+    text-align:center;
+  }
+  #resetLink{
+    background:none; border:none; color:#7C9187; font-size:11px; cursor:pointer; text-decoration:underline;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="htitle">
+      <p class="eyebrow">Actividad en vivo · 15 minutos</p>
+      <h1>Glosario de vida universitaria en Chile</h1>
+    </div>
+    <div class="hstats">
+      <div class="timerbox">
+        <div class="num" id="timerNum">15:00</div>
+        <div class="lab">tiempo restante</div>
+      </div>
+      <div class="progressbox">
+        <div class="num" id="progressNum">0 / 32</div>
+        <div class="lab">términos del banco</div>
+        <div class="barwrap"><div class="barfill" id="barFill"></div></div>
+      </div>
+      <button id="startBtn">Iniciar actividad (15 min)</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="panel">
+      <h2>Elige o propone un término</h2>
+      <p class="sub">Haz clic en un término disponible del banco, o agrega uno propio. Luego escribe tu nombre y una definición breve en tus palabras.</p>
+
+      <div id="catContainer"></div>
+
+      <button class="customBtn" id="customToggle">+ Agregar mi propio término</button>
+
+      <div class="formbox">
+        <div class="selectedTermShow empty" id="selectedTermShow">Aún no has elegido un término</div>
+        <div class="field" id="customField" style="display:none;">
+          <label for="customInput">Tu término</label>
+          <input type="text" id="customInput" maxlength="60" placeholder="Ej: Malla curricular">
+        </div>
+        <div class="field">
+          <label for="nameInput">Tu nombre</label>
+          <input type="text" id="nameInput" maxlength="40" placeholder="Nombre y apellido">
+        </div>
+        <div class="field">
+          <label for="defInput">Definición breve</label>
+          <textarea id="defInput" maxlength="240" placeholder="Explícalo en tus propias palabras, en 1 o 2 frases"></textarea>
+        </div>
+        <button id="submitBtn" disabled>Fijar tarjeta en el corcho</button>
+        <div class="msg" id="formMsg"></div>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="boardgrid" id="boardGrid">
+        <div class="empty">Las tarjetas del curso van a aparecer acá apenas alguien las fije.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <button id="resetLink">Reiniciar actividad (borra todas las tarjetas)</button>
+  </footer>
+
+</div>
+
+<script>
+const CATEGORIES = [
+  { key: 'sistema', label: 'Sistema y trámites', color: 'var(--navy)', bg: 'var(--navy-bg)' },
+  { key: 'vida', label: 'Vida universitaria', color: 'var(--teal)', bg: 'var(--teal-bg)' },
+  { key: 'academico', label: 'Términos académicos', color: 'var(--gold)', bg: 'var(--gold-bg)' }
+];
+
+const TERM_BANK = [
+  ['PAES','sistema'], ['NEM (Notas de Enseñanza Media)','sistema'], ['Ranking de notas','sistema'],
+  ['Proceso de admisión','sistema'], ['Matrícula','sistema'], ['Malla curricular','sistema'],
+  ['Acreditación','sistema'], ['CNA','sistema'], ['Titulación','sistema'], ['Egresado/a','sistema'],
+  ['Gratuidad','sistema'], ['CAE','sistema'],
+  ['Mechón / Mechona','vida'], ['Semana mechona','vida'], ['Casino','vida'],
+  ['Centro de Estudiantes','vida'], ['Federación de Estudiantes','vida'], ['Ramo','vida'],
+  ['Ayudantía','vida'], ['Práctica profesional','vida'], ['Paro','vida'], ['Hogar universitario','vida'],
+  ['Crédito académico (SCT-Chile)','academico'], ['Licenciatura','academico'], ['Título profesional','academico'],
+  ['Magíster','academico'], ['Doctorado','academico'], ['Tesis / Memoria','academico'],
+  ['Promedio ponderado acumulado (PPA)','academico'], ['Eximición','academico'], ['Convalidación','academico'],
+  ['Cátedra','academico']
+];
+
+const ENTRIES_KEY = 'vidau-glossary-entries-v1';
+const SESSION_KEY = 'vidau-glossary-session-v1';
+const DURATION_MS = 15 * 60 * 1000;
+
+let selectedTerm = null;
+let selectedCat = null;
+let entriesCache = [];
+let sessionStart = null;
+
+function catInfo(key){ return CATEGORIES.find(c => c.key === key) || CATEGORIES[0]; }
+
+function hashStr(s){
+  let h = 0;
+  for(let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; }
+  return h;
+}
+
+function renderCategories(){
+  const container = document.getElementById('catContainer');
+  container.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const group = document.createElement('div');
+    group.className = 'catgroup';
+    const label = document.createElement('div');
+    label.className = 'catlabel';
+    label.style.color = 'var(--ink)';
+    label.innerHTML = '<span class="dot" style="background:' + cat.color + '"></span>' + cat.label;
+    group.appendChild(label);
+
+    const list = document.createElement('div');
+    list.className = 'termlist';
+    TERM_BANK.filter(t => t[1] === cat.key).forEach(t => {
+      const chip = document.createElement('div');
+      chip.className = 'termchip';
+      chip.textContent = t[0];
+      chip.dataset.term = t[0];
+      chip.dataset.cat = cat.key;
+      chip.addEventListener('click', () => selectTerm(t[0], cat.key, chip));
+      list.appendChild(chip);
+    });
+    group.appendChild(list);
+    container.appendChild(group);
+  });
+  markDoneChips();
+}
+
+function markDoneChips(){
+  const doneTerms = new Set(entriesCache.map(e => (e.term || '').trim().toLowerCase()));
+  document.querySelectorAll('.termchip').forEach(chip => {
+    if(doneTerms.has(chip.dataset.term.trim().toLowerCase())){
+      chip.classList.add('done');
+    } else {
+      chip.classList.remove('done');
+    }
+  });
+}
+
+function selectTerm(term, cat, chipEl){
+  document.getElementById('customField').style.display = 'none';
+  document.getElementById('customInput').value = '';
+  selectedTerm = term;
+  selectedCat = cat;
+  document.querySelectorAll('.termchip').forEach(c => c.classList.remove('selected'));
+  if(chipEl) chipEl.classList.add('selected');
+  updateSelectedShow();
+  validateForm();
+}
+
+function updateSelectedShow(){
+  const show = document.getElementById('selectedTermShow');
+  if(selectedTerm){
+    show.textContent = selectedTerm;
+    show.classList.remove('empty');
+  } else {
+    show.textContent = 'Aún no has elegido un término';
+    show.classList.add('empty');
+  }
+}
+
+document.getElementById('customToggle').addEventListener('click', () => {
+  const cf = document.getElementById('customField');
+  cf.style.display = cf.style.display === 'none' ? 'block' : 'none';
+  if(cf.style.display === 'block'){
+    document.querySelectorAll('.termchip').forEach(c => c.classList.remove('selected'));
+    selectedTerm = null;
+    selectedCat = 'vida';
+    updateSelectedShow();
+    document.getElementById('customInput').focus();
+  }
+  validateForm();
+});
+
+document.getElementById('customInput').addEventListener('input', (e) => {
+  selectedTerm = e.target.value.trim() || null;
+  selectedCat = 'vida';
+  updateSelectedShow();
+  validateForm();
+});
+
+function validateForm(){
+  const name = document.getElementById('nameInput').value.trim();
+  const def = document.getElementById('defInput').value.trim();
+  const ok = selectedTerm && name.length > 0 && def.length > 4;
+  document.getElementById('submitBtn').disabled = !ok;
+}
+document.getElementById('nameInput').addEventListener('input', validateForm);
+document.getElementById('defInput').addEventListener('input', validateForm);
+
+async function submitEntry(){
+  const name = document.getElementById('nameInput').value.trim();
+  const def = document.getElementById('defInput').value.trim();
+  if(!selectedTerm || !name || def.length < 5) return;
+
+  document.getElementById('submitBtn').disabled = true;
+  const msg = document.getElementById('formMsg');
+  msg.textContent = 'Fijando tarjeta...';
+  msg.className = 'msg';
+
+  try{
+    let list = [];
+    try{
+      const res = await window.storage.get(ENTRIES_KEY, true);
+      if(res && res.value) list = JSON.parse(res.value);
+    }catch(e){ list = []; }
+
+    list.push({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+      term: selectedTerm,
+      category: selectedCat || 'vida',
+      def: def,
+      author: name,
+      ts: Date.now()
+    });
+
+    await window.storage.set(ENTRIES_KEY, JSON.stringify(list), true);
+    entriesCache = list;
+    renderBoard();
+    markDoneChips();
+
+    msg.textContent = 'Tarjeta fijada en el corcho.';
+    msg.className = 'msg ok';
+    document.getElementById('defInput').value = '';
+    selectedTerm = null;
+    updateSelectedShow();
+    document.getElementById('customField').style.display = 'none';
+    document.getElementById('customInput').value = '';
+    document.querySelectorAll('.termchip').forEach(c => c.classList.remove('selected'));
+  }catch(err){
+    msg.textContent = 'No se pudo guardar. Intenta de nuevo.';
+    msg.className = 'msg err';
+  }
+  validateForm();
+}
+document.getElementById('submitBtn').addEventListener('click', submitEntry);
+
+function renderBoard(){
+  const grid = document.getElementById('boardGrid');
+  if(!entriesCache.length){
+    grid.innerHTML = '<div class="empty">Las tarjetas del curso van a aparecer acá apenas alguien las fije.</div>';
+  } else {
+    const sorted = [...entriesCache].sort((a,b) => a.term.localeCompare(b.term, 'es'));
+    grid.innerHTML = '';
+    sorted.forEach(e => {
+      const cat = catInfo(e.category);
+      const rot = ((hashStr(e.term + e.author) % 7) - 3);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.transform = 'rotate(' + rot + 'deg)';
+      card.innerHTML =
+        '<div class="pin" style="background:' + cat.color + '"></div>' +
+        '<span class="catpill" style="background:' + cat.bg + '; color:' + cat.color + '">' + cat.label + '</span>' +
+        '<div class="term">' + escapeHtml(e.term) + '</div>' +
+        '<div class="def">' + escapeHtml(e.def) + '</div>' +
+        '<div class="author">— ' + escapeHtml(e.author) + '</div>';
+      grid.appendChild(card);
+    });
+  }
+  const doneCount = new Set(
+    entriesCache.map(e => e.term.trim().toLowerCase())
+      .filter(t => TERM_BANK.some(tb => tb[0].trim().toLowerCase() === t))
+  ).size;
+  document.getElementById('progressNum').textContent = doneCount + ' / ' + TERM_BANK.length;
+  document.getElementById('barFill').style.width = Math.min(100, (doneCount / TERM_BANK.length) * 100) + '%';
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function formatTime(ms){
+  if(ms < 0) ms = 0;
+  const totalSec = Math.floor(ms / 1000);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function updateTimerDisplay(){
+  const timerEl = document.getElementById('timerNum');
+  if(!sessionStart){
+    timerEl.textContent = '15:00';
+    return;
+  }
+  const elapsed = Date.now() - sessionStart;
+  const remaining = DURATION_MS - elapsed;
+  timerEl.textContent = formatTime(remaining);
+  if(remaining <= 0){
+    timerEl.style.color = '#F3C9C9';
+  } else if(remaining <= 60000){
+    timerEl.style.color = '#FBD68A';
+  } else {
+    timerEl.style.color = 'var(--white)';
+  }
+}
+
+document.getElementById('startBtn').addEventListener('click', async () => {
+  try{
+    const now = Date.now();
+    await window.storage.set(SESSION_KEY, JSON.stringify({ startedAt: now }), true);
+    sessionStart = now;
+    updateTimerDisplay();
+    document.getElementById('startBtn').textContent = 'Actividad iniciada';
+    document.getElementById('startBtn').disabled = true;
+  }catch(e){
+    console.error('No se pudo iniciar la sesión', e);
+  }
+});
+
+document.getElementById('resetLink').addEventListener('click', async () => {
+  if(!confirm('Esto borrará todas las tarjetas del glosario para todo el curso. ¿Continuar?')) return;
+  try{
+    await window.storage.set(ENTRIES_KEY, JSON.stringify([]), true);
+    await window.storage.delete(SESSION_KEY, true);
+  }catch(e){}
+  entriesCache = [];
+  sessionStart = null;
+  renderBoard();
+  markDoneChips();
+  document.getElementById('startBtn').textContent = 'Iniciar actividad (15 min)';
+  document.getElementById('startBtn').disabled = false;
+  updateTimerDisplay();
+});
+
+async function poll(){
+  try{
+    const res = await window.storage.get(ENTRIES_KEY, true);
+    if(res && res.value){
+      entriesCache = JSON.parse(res.value);
+      renderBoard();
+      markDoneChips();
+    }
+  }catch(e){ /* key not created yet */ }
+
+  try{
+    const res2 = await window.storage.get(SESSION_KEY, true);
+    if(res2 && res2.value){
+      const data = JSON.parse(res2.value);
+      if(data.startedAt){
+        sessionStart = data.startedAt;
+        document.getElementById('startBtn').textContent = 'Actividad iniciada';
+        document.getElementById('startBtn').disabled = true;
+      }
+    }
+  }catch(e){ /* not started yet */ }
+  updateTimerDisplay();
+}
+
+renderCategories();
+renderBoard();
+poll();
+setInterval(poll, 3000);
+setInterval(updateTimerDisplay, 1000);
+</script>
+</body>
+</html>
